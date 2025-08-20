@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple PWA</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#317EFB">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 50px;
+            background: #f5f5f5;
+        }
+
+        h1 {
+            color: #317EFB;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #317EFB;
+            color: #fff;
+            margin: 10px;
+        }
+
+        #installBtn {
+            display: none;
+            /* Hidden until available */
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🚀 Simple PWA</h1>
+    <p>This app can be installed and works offline!</p>
+    <button onclick="alert('PWA Button Clicked!')">Click Me</button>
+    <br>
+    <button id="installBtn">📲 Install App</button>
+
+    <script>
+        let deferredPrompt;
+        const installBtn = document.getElementById("installBtn");
+
+        // Listen for install prompt
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = "inline-block"; // Show the button
+        });
+
+        // Handle button click
+        installBtn.addEventListener("click", async () => {
+            installBtn.style.display = "none"; // Hide button after click
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log("User choice:", outcome);
+                deferredPrompt = null;
+            }
+        });
+
+        // Register Service Worker
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("service-worker.js")
+                .then(() => console.log("Service Worker Registered"))
+                .catch(err => console.log("SW registration failed:", err));
+        }
+    </script>
+</body>
+
+</html>
